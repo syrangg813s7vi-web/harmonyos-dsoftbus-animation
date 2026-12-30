@@ -1,10 +1,18 @@
 # OpenHarmony IoT Connect：从出厂到可控制
 
-打开 `index.html` 或访问 [GitHub Pages](https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/) 播放动画。动画用“一盏新智能灯首次接入”为主案例，回答资源受限设备遇到什么问题、IoT Connect 如何解决、设备如何从 BLE 发现走到云端控制，以及每个协议分别负责什么。
+打开 `index.html` 或访问 [GitHub Pages](https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/) 播放动画。动画用“一盏新智能灯首次接入”为主案例；点击生命周期节点后，还可以继续展开问题、解决思路、交互时序和消息/帧格式。
 
 ## 内容边界
 
 IoT Connect 面向 OpenHarmony 资源受限的 mini/L0 设备。它不是 DSoftBus 的另一个名字，也不是云平台，而是设备侧的轻量连接控制组件。
+
+每个阶段按以下层级展开：
+
+```text
+问题 → 解决思路 → 交互消息 → 字段/编码/帧格式
+```
+
+官方未公开的 IoT Connect 业务字段会明确标记为“需查源码”或“教学示意”，不会伪造为标准报文。
 
 ```text
 BLE 发现 → PIN/SPEKE → BLE 辅助 Wi‑Fi 配网

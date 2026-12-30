@@ -6,3 +6,5 @@
 - 开始实现单文件可播放 HTML 动画。
 - 已确认 GitHub CLI 登录，准备创建私有远程仓库并推送。
 - 已创建并推送初版 GitHub 仓库；新增 TEAM.md，细化 planr、developer、reviewer 的职责、方法、交付物和质量门。
+- reviewer 已完成三轮独立复核，三轮均判定当前动画不通过；结论已记录在 REVIEW.md。
+- GitHub Pages 开启请求被拒：当前私有仓库不在账户方案支持范围内；需用户确认是否改为公开仓库。

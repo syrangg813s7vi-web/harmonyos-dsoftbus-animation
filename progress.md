@@ -10,3 +10,4 @@
 - GitHub Pages 开启请求被拒：当前私有仓库不在账户方案支持范围内；需用户确认是否改为公开仓库。
 - 用户已授权公开仓库；仓库已改为公开并开启 GitHub Pages：https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/
 - 按三轮 reviewer 的 P0 建议修改 index.html：首屏三问、控制面/数据面职责分区、建链后才出现业务数据、摄像头请求链路、链路变化边界。
+- legacy Pages 构建失败；已改为 GitHub Actions 静态站点部署，等待 Actions 完成后验证页面。

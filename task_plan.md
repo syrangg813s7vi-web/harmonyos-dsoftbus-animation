@@ -1,18 +1,18 @@
-# 鸿蒙分布式软总线动画
+# OpenHarmony IoT Connect 动画
 
 ## Goal
-制作一个可直接在浏览器播放、可暂停和切换章节的中文动画，逐层解释鸿蒙分布式软总线的协议/模块栈、工作流程和应用场景。
+制作一个可直接在浏览器播放、可暂停和切换章节的中文动画，用“问题—方案—案例—协议”解释 OpenHarmony IoT Connect。
 
 ## Phases
-- [x] 研究官方 DSoftBus 的模块边界和底层承载关系
-- [x] 设计动画脚本与分层结构
-- [x] 实现可播放的交互式动画
+- [x] 研究 IoT Connect 官方 README、接口和关键流程
+- [in_progress] 设计“资源受限设备从出厂到可控制”的动画脚本
+- [in_progress] 实现 IoT Connect 主题的交互式动画
 - [in_progress] 浏览器验证与交付说明
 
 ## Acceptance criteria
-- 能逐层展示：应用 API、会话/通道、传输、认证、组网、连接、发现、适配器、底层链路与网络协议。
-- 能演示发现、认证、建链、传输、断链恢复五个关键阶段。
-- 明确区分 DSoftBus 模块和 Wi-Fi/Bluetooth/TCP/UDP 等底层协议。
+- 能说明资源受限 L0/mini 设备遇到的问题和 IoT Connect 的总体解决思路。
+- 能用单一智能灯案例演示 BLE 发现、SPEKE 认证、Wi‑Fi 配网、CoAP 注册、控制和状态上报。
+- 能明确区分 BLE、Wi‑Fi、CoAP、HTTPS/MQTT 与物模型的职责。
 - 单文件即可打开，包含播放、暂停、章节跳转和动画说明。
 - 三角色职责、交付物、协作顺序和质量门有书面定义。
 - reviewer 三轮复核后的 P0 问题已修正：职责分区、业务数据时序、完整使用链路、链路变化边界。

@@ -1,5 +1,16 @@
 # Findings
 
+## 当前项目主题：OpenHarmony IoT Connect
+
+- IoT Connect 面向资源受限的 OpenHarmony mini/L0 设备，支持 BLE-only、BLE + Wi‑Fi Combo 等形态。
+- 核心闭环是：BLE 发现 → PIN/SPEKE 安全建立 → BLE 辅助 Wi‑Fi 配网 → CoAP 端云注册/登录 → BLE 直连或云端控制 → 状态/事件上报。
+- IF1.1：BLE Adv / JSON over BLE GATT，用于发现、连接、配网和 BLE 直连控制。
+- IF2.1：CoAP over TLS 或 CoAP over TCP，用于 Wi‑Fi 设备注册、登录和云端控制；具体安全方式取决于资源条件。
+- IF3.1：HTTPS / MQTT，用于通用互联 App 与云端交互及推送。
+- 物模型不是传输协议，而是对设备服务、读、写、状态和事件的统一业务描述。
+- BLE 是近场发现、认证、配网和直连入口；Wi‑Fi 是设备接入网络和云端的出口。
+- 设备侧内部主线：厂商应用 → IoT Connect 接口/核心服务 → Bluetooth lite / Wi‑Fi lite → 芯片适配与硬件。
+
 - 官方 OpenHarmony 文档将 DSoftBus 描述为：不依赖具体通信方式的近场分布式通信、设备发现、连接建立、组网和数据传输能力。
 - 官方仓库的核心目录包括 authentication、bus_center、connection、discovery、transmission、frame、adapter；对外提供 bus center、discovery、transport/session 等接口。
 - DSoftBus 不是单一的物理协议，也不替代 Wi-Fi、Bluetooth、TCP、UDP；它在上层统一设备发现、认证、连接、会话/通道和数据传输。

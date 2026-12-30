@@ -11,3 +11,5 @@
 - 用户已授权公开仓库；仓库已改为公开并开启 GitHub Pages：https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/
 - 按三轮 reviewer 的 P0 建议修改 index.html：首屏三问、控制面/数据面职责分区、建链后才出现业务数据、摄像头请求链路、链路变化边界。
 - legacy Pages 构建失败；已改为 GitHub Actions 静态站点部署，等待 Actions 完成后验证页面。
+- GitHub Actions Pages 部署成功，页面返回 HTTP 200。
+- 修复最终 reviewer 指出的两点：链路变化显示旧通道失效/新通道重建动画；底层承载拆分为无线/近场、IP 网络层、TCP/UDP 传输协议。

@@ -8,3 +8,5 @@
 - 已创建并推送初版 GitHub 仓库；新增 TEAM.md，细化 planr、developer、reviewer 的职责、方法、交付物和质量门。
 - reviewer 已完成三轮独立复核，三轮均判定当前动画不通过；结论已记录在 REVIEW.md。
 - GitHub Pages 开启请求被拒：当前私有仓库不在账户方案支持范围内；需用户确认是否改为公开仓库。
+- 用户已授权公开仓库；仓库已改为公开并开启 GitHub Pages：https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/
+- 按三轮 reviewer 的 P0 建议修改 index.html：首屏三问、控制面/数据面职责分区、建链后才出现业务数据、摄像头请求链路、链路变化边界。

@@ -22,3 +22,5 @@
 - 已核实清华 THU-MAIC/OpenMAIC：支持从主题或上传文档生成课程、互动实验、测验和项目式学习；同时区分了 OpenMAIC、学科知识引擎与“超越课堂”三个相关概念。
 - 已实际试用 OpenMAIC：提交 IoT Connect 智能灯课程需求后，成功生成课堂角色和第 1 页；首屏采用“出厂→发现→配网→上云→控制”的五瞬间主线，并提供播放/暂停/下一场景/白板/课堂角色。试用额度在继续生成前用完，尚未完成整门课。
 - 试用过程发现：OpenMAIC 自动检索了 GitHub、GitCode、论坛等混合来源；下一轮必须把 `https://gitee.com/ohos-oneconnect/specification` 和 `https://gitee.com/openharmony-sig/communication_iot_connect` 作为主输入，并把其他网页降为非权威背景资料。
+- 已克隆官方 OpenMAIC 仓库到 `openmaic-local/`，使用 Node 24 完成依赖安装并启动本地 Web + Runtime；`http://127.0.0.1:3000/` 已通过浏览器验证。因没有配置模型 key，暂未进行本地完整课程生成。
+- 曾误用 Bash 风格的间接变量展开检查 API key，zsh 报 `bad substitution`；已改用 zsh `${(P)name}`，没有输出任何密钥内容。

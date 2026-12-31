@@ -12,6 +12,7 @@
 - [in_progress] 基于 Gitee 官方仓库复核技术结论
 - [in_progress] 对清华、北大、复旦、上交教学项目做受欢迎度与教学方法对比
 - [x] 核实清华“原始课程资料→详细讲解”平台线索
+- [x] 克隆并本地启动 OpenMAIC，验证工作台可访问
 
 ## 本轮分析范围
 
@@ -21,6 +22,7 @@
 - [x] BLE SPEKE/profile 源码
 - [x] CoAP/TLS 云链路与云状态机源码
 - [ ] 将结论回写到动画文案并做浏览器复核（如用户要求继续修改）
+- [x] 找到并核对独立的 OpenHarmony 物模型技术规范
 
 ## Acceptance criteria
 - 能说明资源受限 L0/mini 设备遇到的问题和 IoT Connect 的总体解决思路。
@@ -146,3 +148,4 @@ Device Control
 - 受欢迎程度不采用单一 star 排名，至少同时记录 star、fork、维护时间和课程材料完整度。
 - 当前最值得深入拆解的样本是北大 ICS（高 star、课程材料完整）和清华 rCore Tutorial（分阶段 Guide/Code/Test 体系）；复旦、上交样本重点看实验设计和课程资料组织。
 - 用户记忆中的平台基本确认是清华 THU-MAIC 的 OpenMAIC；“学科知识引擎/超越课堂”是相关但不同的知识引擎应用线。
+- OpenMAIC 本地 Web 工作台已在 `127.0.0.1:3000` 验证成功；完整生成仍需模型服务配置。

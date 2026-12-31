@@ -55,6 +55,24 @@
 - 在官方 sample 仓库中找到了更接近“实际物模型”的例子：BLE PD31 声明 `switch`、`gear`、`gps`、`deviceTime` 服务；Wi‑Fi digital_signage 声明 `switch`、`restart`、`control`（`cust.switchScreens`）、`gps`。这表明服务清单只负责声明服务身份，属性名和读写逻辑由各服务回调及 JSON 决定。
 - 示例属性形态：`switch` 使用 `{"on":0/1}`，`gear` 使用 `{"gear":n}`，`gps` 使用 `{"latitude":30.268681,"longitude":120.110690}`；控制回调按 `svcId` 找到服务，再解析对应 JSON 字段。
 
+### 官方物模型标准已找到
+
+- Gitee 的 `ohos-oneconnect/specification` 仓库明确包含《OpenHarmony设备统一互联 物模型技术规范.md》；README 将物模型规范列为统一互联标准的一部分。
+- 规范定义的正式层次是：设备关键信息 → 服务（Service）/事件（Event）→ 特征（Characteristic）。服务由特征组成，事件也可携带特征；特征定义数据类型、读写标识、范围/步进/精度、长度、枚举和单位。
+- 服务字段是 `serviceType`、`serviceId`、`characteristics`；事件字段是 `eventType`、`eventId`、`characteristics`。设备实例建议用 JSON 描述。
+- 标准基础服务包括 `devInfo`、`ethInfo`、`wifiInfo`、`btInfo`、`os`、`cpu`、`gps`、`switch`、`restart`；基础特征包括 `on`、`restart`、`latitude`、`longitude`、`fault.code` 等。
+- 厂商扩展能力必须在特征名、服务类型或事件类型前加 `cust.`，例如 `cust.switchScreens`。这正好解释了 IoT Connect Wi‑Fi Demo 里的 `cust.switchScreens`。
+- 因此需要区分：`communication_iot_connect` 是实现 SDK；`ohos-oneconnect/specification` 才是物模型标准来源。SDK 中的 `IotcServiceInfo`/`IotcCharState` 是标准模型在设备侧控制接口中的轻量承载，并不完整表达全部模型元数据。
+
+### 按“场景—问题—思路—技术”整理的标准结论
+
+- 场景：跨厂商、跨形态的 OpenHarmony 生态设备互联，重点覆盖通用互联 APP/配置器对 BLE、Wi‑Fi、以太网和桥接设备的发现、配网、认证、点到点本地控、局域网本地控、云端远程控制和状态上报；标准仓库同时预留投屏、文件互传、应用接续等标准。
+- 核心问题：设备如何被发现；如何安全配网和确认身份；不同设备如何选择合适承载；手机/云如何使用统一语义控制设备；云断开后如何继续本地控制；不同厂商如何验证互操作性。
+- 总体思路：用统一角色和 IF1~IF5 接口隔离具体链路；用物模型统一设备能力语义；用 CoAP/JSON/BLE GATT 等轻量协议适配不同资源条件；用应用层加密、TLS/PSK、SPEKE、完整性和防重放保证可信；用测试规范和认证把兼容性落地。
+- 标准技术分层：IF1 近场 APP↔设备（BLE/Wi‑Fi/ETH），IF2 设备/桥↔云，IF3 APP↔云，IF4 BLE↔桥，IF5 外网断开时 APP↔设备局域网控制。
+- 传输选择：BLE 使用 Advertising + GATT/JSON；Wi‑Fi/ETH 本地使用 CoAP over UDP；云端按资源条件使用 CoAP over TLS 或 CoAP over TCP；APP↔云使用 HTTPS，云向 APP 推送使用 MQTT。
+- 控制语义：GET `/sid` 查询一个服务，POST `/sid` 修改服务特征；批量控制使用 `/batchCmd` + `actions[{sid,data}]`；设备变化通过 `POST /.sys/data` 上报 `devId`、`sid`、`data`。
+
 - IoT Connect 面向资源受限的 OpenHarmony mini/L0 设备，支持 BLE-only、BLE + Wi‑Fi Combo 等形态。
 - 核心闭环是：BLE 发现 → PIN/SPEKE 安全建立 → BLE 辅助 Wi‑Fi 配网 → CoAP 端云注册/登录 → BLE 直连或云端控制 → 状态/事件上报。
 - IF1.1：BLE Adv / JSON over BLE GATT，用于发现、连接、配网和 BLE 直连控制。
@@ -161,6 +179,15 @@ OpenMAIC 值得借鉴的不是“让大模型一次性写一篇长文”，而�
 ```
 
 因此 IoT Connect 教程后续应向这种形式靠拢：上传官方 README、API、源码和抓包/标准资料后，先生成“问题—方案—案例”的主线，再生成协议时序、消息字段和帧格式的可交互实验；每个层级都要允许暂停、追问和回到上层，而不是只输出一张静态协议图。
+
+### 实际试用观察
+
+- 已向 OpenMAIC 提交 IoT Connect 智能灯课程生成请求。
+- 第 1 页成功生成，标题为“一盏智能灯，如何从出厂走到「可控」”，用五个瞬间组织主线：出厂、靠近、配网、上云、控制。
+- 生成页首先提出三个问题：“灯还没有 IP，手机凭什么能控它”“SPEKE 为什么必须排在配网之前”“注册和登录为什么是两件事”，这与本项目的理解优先顺序高度一致。
+- 页面具备播放、暂停、上一/下一场景、自动播放、白板和课堂角色等交互。
+- 试用额度在第 1 页后用完；未登录情况下无法继续生成完整课程，因此暂不把这一页视为完整技术结论。
+- 自动检索来源包含 GitHub、GitCode、论坛和 Gitee 线索。后续如果继续使用，必须把用户指定的两个 Gitee 地址作为显式输入，并对每个事实保留来源标注。
 
 ### 参考来源
 

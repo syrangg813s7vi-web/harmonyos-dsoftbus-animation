@@ -16,6 +16,9 @@
 - 用户要求改查开放原子基金会体系下的 Gitee 资料；已定位并浅克隆 `OpenHarmony-SIG/communication_iot_connect`，确认官方 docs 与 public headers。
 - 已完成 README、API overview、公开 SDK/BLE/Wi‑Fi/device/event 头文件初读；关键结论写入 `findings.md`。
 - 已进一步核对 BLE profile、SPEKE 会话、DCTS 示例、云端 FSM、CoAP/TLS 链路和注册/登录/控制/上报源码；确认现有材料需要把 `HTTPS/MQTT` 修正为源码有证据的 `TLS + CoAP over TCP v1`，并将 Combo 主线标为一种配置示例。
+- 已找到 Gitee `ohos-oneconnect/specification` 的独立物模型技术规范，并核对统一互联接口规范中的系统角色、IF1~IF5、传输选择、加密/防重放、控制和上报接口；结论已写入 `findings.md`。
 - 已按清华、北大、复旦、上海交通大学检索公开 GitHub 教学项目，并记录 star、fork、维护时间、课程结构和可借鉴的教学方法。
 - 已把 reviewer 的职责扩展为：评价外部教学项目时区分受欢迎度、体系完整度、交互清晰度和主题相关性，不能只按 star 判断。
 - 已核实清华 THU-MAIC/OpenMAIC：支持从主题或上传文档生成课程、互动实验、测验和项目式学习；同时区分了 OpenMAIC、学科知识引擎与“超越课堂”三个相关概念。
+- 已实际试用 OpenMAIC：提交 IoT Connect 智能灯课程需求后，成功生成课堂角色和第 1 页；首屏采用“出厂→发现→配网→上云→控制”的五瞬间主线，并提供播放/暂停/下一场景/白板/课堂角色。试用额度在继续生成前用完，尚未完成整门课。
+- 试用过程发现：OpenMAIC 自动检索了 GitHub、GitCode、论坛等混合来源；下一轮必须把 `https://gitee.com/ohos-oneconnect/specification` 和 `https://gitee.com/openharmony-sig/communication_iot_connect` 作为主输入，并把其他网页降为非权威背景资料。

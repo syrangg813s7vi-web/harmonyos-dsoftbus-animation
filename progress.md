@@ -13,3 +13,8 @@
 - legacy Pages 构建失败；已改为 GitHub Actions 静态站点部署，等待 Actions 完成后验证页面。
 - GitHub Actions Pages 部署成功，页面返回 HTTP 200。
 - 修复最终 reviewer 指出的两点：链路变化显示旧通道失效/新通道重建动画；底层承载拆分为无线/近场、IP 网络层、TCP/UDP 传输协议。
+- 用户要求改查开放原子基金会体系下的 Gitee 资料；已定位并浅克隆 `OpenHarmony-SIG/communication_iot_connect`，确认官方 docs 与 public headers。
+- 已完成 README、API overview、公开 SDK/BLE/Wi‑Fi/device/event 头文件初读；关键结论写入 `findings.md`。
+- 已进一步核对 BLE profile、SPEKE 会话、DCTS 示例、云端 FSM、CoAP/TLS 链路和注册/登录/控制/上报源码；确认现有材料需要把 `HTTPS/MQTT` 修正为源码有证据的 `TLS + CoAP over TCP v1`，并将 Combo 主线标为一种配置示例。
+- 已按清华、北大、复旦、上海交通大学检索公开 GitHub 教学项目，并记录 star、fork、维护时间、课程结构和可借鉴的教学方法。
+- 已把 reviewer 的职责扩展为：评价外部教学项目时区分受欢迎度、体系完整度、交互清晰度和主题相关性，不能只按 star 判断。

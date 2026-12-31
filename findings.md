@@ -2,6 +2,50 @@
 
 ## 当前项目主题：OpenHarmony IoT Connect
 
+## Gitee 官方仓库分析（本轮）
+
+- 以 `OpenHarmony-SIG/communication_iot_connect` Gitee `master` 为准；仓库 README 将组件定位为运行在 `mini/small` 设备上的极简连接控制组件，公开能力分成“发现配网”和“端云连接”。
+- 官方文档实际覆盖五类内容：SDK 运行管理、BLE Connect、Wi‑Fi Connect、设备信息/服务/控制，以及 Wi‑Fi/BLE/Combo 三种 Demo；并另有 L2 动态库编译说明。
+- 对外 API 的主入口是 `IotcOhSetOption(...)` 配置、`IotcOhBleEnable()`/`IotcOhWifiEnable()`/`IotcOhDevInit()` 能力使能，最后 `IotcOhMain()` 启动业务线程；`IotcOhReset/Stop/Restore` 管理运行态。
+- BLE 不只是发现：公开 API 还包括广播启停、`customSecData` 加密通道、GATT Indicate，以及可注册自定义 GATT profile；Wi‑Fi API 则主要做能力使能/关闭，具体配网模式通过 option 配置。
+- 配网模式有四种枚举：无需配网、SoftAP、BLE 辅助配网（BLE_SUP）、BLE 代理注册（BLE_AGT）。因此“所有设备都走 BLE→Wi‑Fi”不是官方固定流程，应按产品配置解释。
+- 设备业务边界通过回调交给厂商应用：读服务状态、写服务状态、全量上报、PIN、AC KEY、随机数、重启、内存释放；服务属性值是以 `svcId` 标识、内容为 JSON 字符串的 `IotcCharState`。
+- 设备身份和服务描述是强约束配置：`prodId`、`model`、`devTypeId`、`manuId`、`svcType` 等字段需要与云测定义严格一致；这说明 IoT Connect 不是只提供通用传输，而是带有互联互通业务模型和认证接入约束。
+- 事件回调暴露了 GATT 建链/断链、Wi‑Fi 状态、上行注册、在线/离线等生命周期状态；应用应以事件驱动方式处理连接状态，而不是只看 API 返回值。
+
+### 分析边界与校正
+
+- Gitee 文档没有直接证明“CoAP、MQTT、SPEKE、物模型”是所有版本/模式的固定线上组合；当前仓库更明确的事实是 API、状态机、设备/服务模型和端云能力。协议细节应继续以 `core` 源码、配置和示例为证据。
+- README 中的目录注释把 `core/wifi` 描述为“Wi‑Fi发现配网及段云连接”，但公开接口层将 Wi‑Fi 配网模式做成可选项；动画或说明应使用“按配置选择”而非单一路径。
+
+### 源码级确认
+
+- BLE 源码确实包含 `ble_svc_speke`、`ble_svc_netcfg`、`ble_svc_create_session`、`ble_svc_custom_sec_data` 等 profile；设备侧 SPEKE 以 server 角色运行，PIN 由产品回调提供，GATT 断开、复位或退出时清理会话。
+- BLE profile 对不同服务声明了不同加密要求：SPEKE 明文协商，配网使用 SPEKE 保护，设备信息/注册清理/自定义安全数据使用 SPEKE 会话密钥保护。因此不能笼统地说“BLE 全部加密”。
+- Wi‑Fi 云链路源码明确创建 CoAP endpoint，使用 `CoapTcpV1Encode/Decode`，底层 link 使用 TLS socket；云端状态机是 `CREATE_LINK → CONNECT → REGISTER 或 LOGIN → DEV_INFO_SYNC → ONLINE`，并包含心跳、控制、上报、撤销和退避重连。
+- 云注册请求是 JSON payload，包含注册 code 和设备信息；注册响应返回 PSK、主/备 URL 并持久化为登录信息。登录使用 device ID + secret；随后同步服务信息，再进入在线工作态。
+- 局域网发现和本地控制另有 CoAP stack；远程云控也通过 CoAP endpoint，但二者不能在讲解中混成同一条链路。
+- DCTS 示例把 PIN、AC KEY、设备/服务元数据、服务读写回调和 JSON 属性（如 `{"on":1}`）串在一起，说明业务应用负责真正的设备状态与执行，IoT Connect 负责连接、安全、协议编排和回调分发。
+
+### 对现有动画/说明的修正建议
+
+1. 主线可以保留“BLE 发现/认证/配网 → Wi‑Fi → 云注册/登录 → 控制/上报”，但必须标为 Combo 设备示例，而不是所有 IoT Connect 设备的唯一生命周期。
+2. “HTTPS/MQTT”目前在 Gitee `communication_iot_connect` 源码中没有作为设备云链路的直接证据；远程云链路应优先写成“Wi‑Fi + TLS + CoAP over TCP v1”。
+3. “物模型”可以作为对 `IotcDeviceInfo`、`IotcServiceInfo`、`IotcCharState` 和服务 JSON 的教学概括，但不要把它写成仓库里的一个独立协议模块或固定标准名称。
+4. 初始化图应强调：产品应用先注册元数据/回调，再使能 BLE/Wi‑Fi，配置 option，最后 `IotcOhMain()`；业务控制通过 `PutCharState`/`GetCharState` 回调落到厂商应用。
+
+## Gitee 证据位置
+
+- `README_zh.md`
+- `docs/iotc-api-overview.md`
+- `docs/iotc-demo-ble.md`、`docs/iotc-demo-wifi.md`、`docs/iotc-demo-combo.md`
+- `interfaces/kits/oh_connect/*.h`
+- `core/ble/application/profile/ble_profile.c`
+- `core/ble/application/base/ble_speke_session.c`
+- `core/wifi/application/cloud/m2m_cloud_fsm.c`
+- `core/wifi/application/cloud/link/m2m_cloud_link.c`
+- `core/wifi/application/cloud/biz/m2m_cloud_{reg,login,ctl,report,sync}.c`
+
 - IoT Connect 面向资源受限的 OpenHarmony mini/L0 设备，支持 BLE-only、BLE + Wi‑Fi Combo 等形态。
 - 核心闭环是：BLE 发现 → PIN/SPEKE 安全建立 → BLE 辅助 Wi‑Fi 配网 → CoAP 端云注册/登录 → BLE 直连或云端控制 → 状态/事件上报。
 - IF1.1：BLE Adv / JSON over BLE GATT，用于发现、连接、配网和 BLE 直连控制。
@@ -38,3 +82,42 @@
 3. 点击“BLE 发现、SPEKE、配网、CoAP 注册、控制命令”时，应像 packet inspector 一样打开详情抽屉：发送方、接收方、目的、消息、字段、证据来源。
 4. 页面结构应像 Visual-Explainer：Overview 默认可读，Architecture/Flow/Protocol/Frame 作为逐级展开的独立层。
 5. 协议帧格式不应默认出现；只有用户主动进入 Frame 层才显示，而且每个字段要标明“标准事实、源码事实或教学示意”。
+
+## 高校教学项目与受欢迎程度（初筛）
+
+本轮重点检索清华、北大、复旦、上海交通大学相关的公开 GitHub 教学/课程项目。受欢迎程度采用公开可见指标，不把 star 当作教学质量的唯一结论：
+
+- star：被收藏/关注的粗粒度信号；
+- fork：是否被复用或改造的信号；
+- commits / pushed_at：是否持续维护的信号；
+- 课程结构：是否有讲义、实验、代码、测试、课程网站或可运行演示。
+
+### 清华
+
+- [LearningOS/rCore-Tutorial-Guide](https://github.com/LearningOS/rCore-Tutorial-Guide)：3 stars、12 forks；README 明确是清华大学操作系统课程 rCore 实验指导，价值在“实验手册 + 分阶段实验”而非视觉动画。
+- [LearningOS/rCore-Tutorial-Code](https://github.com/LearningOS/rCore-Tutorial-Code)：3 stars、12 forks；与 Guide 配套，提供实验代码。二者应作为一个教学项目看待，fork 数高于 star，说明存在复用/派生。
+
+### 北大
+
+- [Halbmond/Introduction-to-Computer-Systems](https://github.com/Halbmond/Introduction-to-Computer-Systems)：237 stars、53 forks；当前初筛中受欢迎程度最高，定位是《计算机系统导论》课程，适合研究“从课程概念到实验任务”的组织方式。
+- [PKUFlyingPig/pku-os-course](https://github.com/PKUFlyingPig/pku-os-course)：14 stars、1 fork；北大操作系统课程网站，适合研究课程导航、材料分层和学习路径。
+- [PKU-OS/sp22](https://github.com/PKU-OS/sp22)：11 stars、1 fork；北大操作系统课程网站，属于较完整的课程组织样本。
+
+### 复旦
+
+- [wujysh/os2017](https://github.com/wujysh/os2017)：10 stars、3 forks；复旦操作系统实验，属于较早期但与系统教学直接相关的项目。
+- [YuiZhou/JOS-LAB](https://github.com/YuiZhou/JOS-LAB)：2 stars、3 forks；复旦操作系统课程实验，基于 MIT 6.828 思路，fork 数高于 star，适合作为实验式教学案例而非受欢迎度样本。
+- [Rshcaroline/FDU-Data-Visualization](https://github.com/Rshcaroline/FDU-Data-Visualization)：7 stars、2 forks；复旦数据可视化课程作业/实验合集，可借鉴可视化表达，但不是通信/系统协议教学项目。
+
+### 上海交通大学
+
+- [wzever/ChCore-lab](https://github.com/wzever/ChCore-lab)：5 stars、0 forks；上交 CS3601 操作系统课程实验，主题与系统机制贴近，适合看“实验任务如何落到代码”。
+- [zhiyuan5986/CS3611-Computer-Networks](https://github.com/zhiyuan5986/CS3611-Computer-Networks)：4 stars、0 forks；上交计算机网络课程实验，与我们的协议分层主题最接近，但公开受欢迎度不高。
+- [hezhaobin/2024-SJTU-Popgen](https://github.com/hezhaobin/2024-SJTU-Popgen)：1 star、0 forks；上交教学讲义项目，重点价值在讲义/幻灯片的课程组织，不是系统技术项目。
+
+### 初步判断
+
+1. 受欢迎度最高的直接相关样本是北大 [Introduction-to-Computer-Systems](https://github.com/Halbmond/Introduction-to-Computer-Systems)，但它是个人课程仓库，不能直接称为北大官方项目。
+2. 清华 LearningOS 的 rCore Tutorial 更像体系化课程基础设施，GitHub star 不高，但 Guide、Code、Test 的配套关系和 fork 数值得关注。
+3. 复旦、上交目前搜到的项目以学生课程实验/课程资料为主，不能用 star 证明“优秀”，但可以提取实验任务、讲义层级和代码对应关系。
+4. 对本项目最有用的组合不是照搬某一个项目，而是：北大 ICS 的课程主线 + 清华 rCore 的分阶段实验 + 上交网络实验的协议实践 + 复旦数据可视化项目的可视化表达。

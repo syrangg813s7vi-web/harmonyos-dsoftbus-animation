@@ -1,6 +1,6 @@
 # OpenHarmony IoT Connect：从出厂到可控制
 
-打开 [GitHub Pages](https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/) 播放动画。动画用“一盏新智能灯首次接入”为主案例；点击生命周期节点后，还可以继续展开问题、解决思路、交互时序和消息/帧格式。
+打开 [GitHub Pages](https://syrangg813s7vi-web.github.io/harmonyos-dsoftbus-animation/) 直接进入完整互动课程。原来的轻量动画仍保留在 [`overview.html`](overview.html)，用“一盏新智能灯首次接入”为主案例；点击生命周期节点后，还可以继续展开问题、解决思路、交互时序和消息/帧格式。
 
 课程版：打开 [OpenMAIC 完整互动课程](iot-connect-openmaic.html)，包含 22 个场景、协议分层、自测，以及可点击字段和证据追踪的帧检视器。
 

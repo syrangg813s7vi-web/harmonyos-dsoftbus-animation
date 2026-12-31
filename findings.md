@@ -46,6 +46,15 @@
 - `core/wifi/application/cloud/link/m2m_cloud_link.c`
 - `core/wifi/application/cloud/biz/m2m_cloud_{reg,login,ctl,report,sync}.c`
 
+### 物模型的实际数据形态
+
+- 设备层：`IotcDeviceInfo` 描述 SN、产品/型号、设备类型、厂商、软硬件版本和协议类型。
+- 服务层：`IotcServiceInfo` 只有 `svcType` 与 `svcId`；云端同步时序列化为 `services: [{"svcType": ..., "svcId": ...}]`。
+- 状态/控制层：`IotcCharState` 以 `svcId` 关联服务，`data` 是 JSON 对象字符串，`len` 是长度；转换后的消息形态是 `[ {"sid":"switch", "data":{"on":1}} ]`。
+- 能力行为层：`PutCharState` 接收控制、`GetCharState` 查询状态、`ReportAll` 全量上报；真实设备动作由厂商应用完成。
+- 在官方 sample 仓库中找到了更接近“实际物模型”的例子：BLE PD31 声明 `switch`、`gear`、`gps`、`deviceTime` 服务；Wi‑Fi digital_signage 声明 `switch`、`restart`、`control`（`cust.switchScreens`）、`gps`。这表明服务清单只负责声明服务身份，属性名和读写逻辑由各服务回调及 JSON 决定。
+- 示例属性形态：`switch` 使用 `{"on":0/1}`，`gear` 使用 `{"gear":n}`，`gps` 使用 `{"latitude":30.268681,"longitude":120.110690}`；控制回调按 `svcId` 找到服务，再解析对应 JSON 字段。
+
 - IoT Connect 面向资源受限的 OpenHarmony mini/L0 设备，支持 BLE-only、BLE + Wi‑Fi Combo 等形态。
 - 核心闭环是：BLE 发现 → PIN/SPEKE 安全建立 → BLE 辅助 Wi‑Fi 配网 → CoAP 端云注册/登录 → BLE 直连或云端控制 → 状态/事件上报。
 - IF1.1：BLE Adv / JSON over BLE GATT，用于发现、连接、配网和 BLE 直连控制。
@@ -121,3 +130,40 @@
 2. 清华 LearningOS 的 rCore Tutorial 更像体系化课程基础设施，GitHub star 不高，但 Guide、Code、Test 的配套关系和 fork 数值得关注。
 3. 复旦、上交目前搜到的项目以学生课程实验/课程资料为主，不能用 star 证明“优秀”，但可以提取实验任务、讲义层级和代码对应关系。
 4. 对本项目最有用的组合不是照搬某一个项目，而是：北大 ICS 的课程主线 + 清华 rCore 的分阶段实验 + 上交网络实验的协议实践 + 复旦数据可视化项目的可视化表达。
+
+## 清华平台线索确认：MAIC / OpenMAIC
+
+用户描述的“输入课程原始资料，输出详细讲解”的平台，最符合清华 THU-MAIC 团队的 **OpenMAIC（Open Multi-Agent Interactive Classroom）**：
+
+- 官方项目：[THU-MAIC/OpenMAIC](https://github.com/THU-MAIC/OpenMAIC)
+- 官方体验站：[openmaic.io](https://openmaic.io/zh)
+- 项目 README 明确支持“描述主题或上传材料”后生成完整课程，包括 slides、quizzes、interactive HTML simulations 和 project-based learning。
+- 生成后的课堂由 AI teacher、AI assistant 和 AI classmates 共同参与，可语音讲解、白板绘图、问答、测验和互动实验。
+- GitHub 当前可见指标为约 **49.8k stars / 7.6k forks**，远高于本轮四校其他候选项目；这说明它不仅是校内教学试点，也形成了较大的开源传播和复用规模。指标会变化，正式引用时应以项目页面实时数字为准。
+
+需要区分三条清华相关产品/概念：
+
+1. **MAIC / OpenMAIC**：从主题或上传文档生成可互动课程，最接近用户记忆。
+2. **学科知识引擎**：清华提出的“模型层—引擎层—应用层”体系，用教材、讲义等资料构建垂直学科知识能力。
+3. **超越课堂**：清华环境学院案例中的知识引擎应用，能从知识库生成知识图谱、学习方案、知识点解释和测试题。
+
+### 对 IoT Connect 项目的直接启发
+
+OpenMAIC 值得借鉴的不是“让大模型一次性写一篇长文”，而是把原始资料加工成可学习的课堂对象：
+
+```text
+原始资料
+  → 知识点/课程大纲
+  → 按学习顺序组织的讲解
+  → 可交互图、时序、实验或模拟器
+  → 小测验/追问
+  → 根据回答继续展开或纠错
+```
+
+因此 IoT Connect 教程后续应向这种形式靠拢：上传官方 README、API、源码和抓包/标准资料后，先生成“问题—方案—案例”的主线，再生成协议时序、消息字段和帧格式的可交互实验；每个层级都要允许暂停、追问和回到上层，而不是只输出一张静态协议图。
+
+### 参考来源
+
+- [清华大学：“人机对决”之后](https://www.tsinghua.edu.cn/info/1182/126428.htm)：介绍学科知识引擎、超越课堂、知识图谱、学习方案和测试题。
+- [清华大学：清华这些 AI 课免费开放](https://www.tsinghua.edu.cn/info/1182/118190.htm)：介绍 MAIC 的课程资料解析、智能体课堂、答疑和生成式辅助备课。
+- [OpenMAIC 官方介绍](https://openmaic.io/zh)：介绍上传文档生成互动课程、AI 教师/同学、互动实验和课程导出。
